@@ -71,12 +71,30 @@ def main() -> None:
     print(f"grouped ingest done: {total} rows, {skipped} day(s) skipped")
 
     try:
-        split_tickers = [t for t in polygon.splits_since(start.isoformat()) if t in active]
-        if split_tickers:
-            print(f"splits detected, re-backfilling from Tiingo: {split_tickers}")
+        seen = {
+            (t, d)
+            for t, d in conn.execute(
+                "SELECT ticker, execution_date FROM processed_splits"
+            )
+        }
+        new_events = [
+            (t, d)
+            for t, d in polygon.splits_since(start.isoformat())
+            if t in active and (t, d) not in seen
+        ]
+        if new_events:
+            split_tickers = sorted({t for t, _ in new_events})
+            print(f"new splits detected, re-backfilling from Tiingo: {split_tickers}")
             for t in split_tickers:
                 n = ingest_ticker(conn, t, "2023-01-01")
                 print(f"  {t}: {n} rows")
+                # one full-history re-backfill covers every event for the ticker;
+                # only mark on success so a failed pull retries tomorrow
+                conn.executemany(
+                    "INSERT OR IGNORE INTO processed_splits VALUES (?, ?, DATE('now'))",
+                    [(tk, d) for tk, d in new_events if tk == t],
+                )
+                conn.commit()
     except Exception as e:
         print(f"split re-backfill SKIPPED ({e})")
 

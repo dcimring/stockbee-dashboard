@@ -54,15 +54,17 @@ def grouped_daily(day: str, adjusted: bool) -> pd.DataFrame:
     return df
 
 
-def splits_since(day: str) -> list[str]:
-    """Tickers with a split executing on/after `day` (paginated)."""
-    tickers: set[str] = set()
+def splits_since(day: str) -> list[tuple[str, str]]:
+    """(ticker, execution_date) pairs for splits on/after `day` (paginated)."""
+    events: set[tuple[str, str]] = set()
     data = _get(
         "/v3/reference/splits",
         {"execution_date.gte": day, "limit": 1000},
     )
     while True:
-        tickers.update(r["ticker"] for r in data.get("results", []))
+        events.update(
+            (r["ticker"], r["execution_date"]) for r in data.get("results", [])
+        )
         next_url = data.get("next_url")
         if not next_url:
             break
@@ -70,4 +72,4 @@ def splits_since(day: str) -> list[str]:
         data = requests.get(
             next_url, params={"apiKey": _token()}, timeout=60
         ).json()
-    return sorted(tickers)
+    return sorted(events)

@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS earnings (
 );
 CREATE INDEX IF NOT EXISTS idx_earnings_date ON earnings(date);
 
+CREATE TABLE IF NOT EXISTS processed_splits (
+  ticker TEXT,
+  execution_date DATE,
+  processed_at DATE,
+  PRIMARY KEY (ticker, execution_date)
+);
+
 CREATE TABLE IF NOT EXISTS scan_results (
   date DATE,
   scan TEXT,
