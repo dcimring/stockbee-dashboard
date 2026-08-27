@@ -1,14 +1,16 @@
 # Stockbee Dashboard
 
-A stock market dashboard implementing Pradeep Bonde's (**@PradeepBonde**, "Stockbee") swing-trading methodology: market-breadth timing via the Market Monitor, plus nightly full-universe scans for Momentum Bursts, Anticipation setups, and Episodic Pivots.
+A market breadth dashboard and stock screener implementing Pradeep Bonde's (**@PradeepBonde**, "Stockbee") swing-trading methodology: market timing via the Market Monitor breadth indicators (4% breakouts/breakdowns, 5d/10d breadth ratios, T2108), plus nightly full-universe scans for Momentum Burst breakouts, Anticipation setups, and Episodic Pivot gap-ups.
+
+![Stockbee Dashboard — breadth history charts with SPY, regime timeline, 4% breakout/breakdown counts, 5d/10d ratios, and T2108](docs/img/dashboard.png)
 
 **What it does, nightly and automatically:**
 
 - Ingests EOD bars for ~7,200 active US common stocks (2 API calls via Massive.com grouped aggregates)
 - Computes the **Market Monitor**: 4% breakout/breakdown counts, 5d/10d ratios, 25%-in-quarter counts, 13%-in-34-days counts, T2108
 - Classifies the market **regime** (aggressive / normal / defensive / stand aside) with thresholds backtested against forward SPY returns
-- Runs three scans with quality metrics: **momentum bursts** (4% + volume, close-near-high, consolidation length), **anticipation** (DT / TI65 / MDT variants, range contraction, days to earnings), **episodic pivots** (8%+ on 2x volume, earnings-catalyst auto-flagging with EPS surprise)
-- Serves it all on a local web dashboard with breadth history charts and a regime timeline
+- Runs three screeners with quality metrics: **momentum bursts** (4% breakout + volume surge, close-near-high, consolidation length), **anticipation** (DT / TI65 / MDT variants, range contraction, days to earnings), **episodic pivots** (8%+ gap on 2x volume, earnings-catalyst auto-flagging with EPS surprise)
+- Serves it all on a local web dashboard with breadth history charts and a regime timeline — useful for spotting breadth thrusts and divergences against SPY
 
 ## Stack
 
